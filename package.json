@@ -1,0 +1,42 @@
+{
+  "name": "movekit",
+  "version": "0.0.2",
+  "description": "Official MoveKit package: links to MoveKit's licensed 3D exercise animation library. The MoveKit API client ships here at the API launch.",
+  "type": "module",
+  "main": "./index.js",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    }
+  },
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "movekit",
+    "exercise",
+    "exercise-animations",
+    "workout",
+    "fitness",
+    "fitness-app",
+    "3d",
+    "exercise-videos"
+  ],
+  "homepage": "https://movekit.com",
+  "bugs": {
+    "url": "https://github.com/movekit-dev/movekit/issues",
+    "email": "hello@movekit.com"
+  },
+  "author": "MoveKit <hello@movekit.com> (https://movekit.com)",
+  "license": "MIT",
+  "sideEffects": false,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/movekit-dev/movekit.git"
+  }
+}
