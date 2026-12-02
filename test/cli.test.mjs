@@ -11,6 +11,7 @@ import { parseCliArgs } from "../bin/movekit.js";
 
 const execFileAsync = promisify(execFile);
 const CLI_PATH = path.resolve("bin/movekit.js");
+const PKG_VERSION = JSON.parse(await readFile(path.resolve("package.json"), "utf8")).version;
 
 describe("CLI argument parsing", () => {
   it("parses commands, positionals, value flags, and boolean flags", () => {
@@ -93,13 +94,13 @@ describe("CLI end-to-end against mock API server", () => {
       const env = { ...process.env, MOVEKIT_API_KEY: "", MOVEKIT_API_BASE_URL: baseUrl };
 
       const ver = await execFileAsync(process.execPath, [CLI_PATH, "--version"], { env });
-      assert.equal(ver.stdout.trim(), "0.1.0");
+      assert.equal(ver.stdout.trim(), PKG_VERSION);
 
       // Verify bin symlink invocation works (as npx / node_modules/.bin/movekit does)
       const binLink = path.join(tempDir, "movekit-symlink");
       await symlink(CLI_PATH, binLink);
       const symVer = await execFileAsync(process.execPath, [binLink, "--version"], { env });
-      assert.equal(symVer.stdout.trim(), "0.1.0");
+      assert.equal(symVer.stdout.trim(), PKG_VERSION);
 
       const help = await execFileAsync(process.execPath, [CLI_PATH, "--help"], { env });
       assert.match(help.stdout, /npx movekit|Usage:/);

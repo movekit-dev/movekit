@@ -12,7 +12,7 @@ import { fileURLToPath } from "node:url";
 import { createMoveKitClient, links, MoveKitError } from "../index.js";
 import { importExercises, resolveApiKey } from "../src/importer.js";
 
-const VERSION = "0.1.0";
+const VERSION = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).version;
 
 function redact(text, apiKey = "") {
   let out = String(text ?? "");
