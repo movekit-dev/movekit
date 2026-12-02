@@ -1,7 +1,7 @@
 {
   "name": "movekit",
-  "version": "0.1.0",
-  "description": "Official MoveKit TypeScript/JavaScript SDK and CLI for the MoveKit Exercise Animation API: 588 looping 3D exercise videos, posters, muscles, equipment, and coaching cues. Works keyless out of the box.",
+  "version": "0.1.1",
+  "description": "TypeScript SDK and CLI for MoveKit's 588 3D exercise animations, posters, and exercise data. Works with no API key.",
   "type": "module",
   "engines": {
     "node": ">=20.0.0"
