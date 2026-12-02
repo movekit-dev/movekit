@@ -1,33 +1,63 @@
 {
   "name": "movekit",
-  "version": "0.0.2",
-  "description": "Official MoveKit package: links to MoveKit's licensed 3D exercise animation library. The MoveKit API client ships here at the API launch.",
+  "version": "0.1.0",
+  "description": "Official MoveKit TypeScript/JavaScript SDK and CLI for the MoveKit Exercise Animation API: 588 looping 3D exercise videos, posters, muscles, equipment, and coaching cues. Works keyless out of the box.",
   "type": "module",
+  "engines": {
+    "node": ">=20.0.0"
+  },
   "main": "./index.js",
   "types": "./index.d.ts",
+  "bin": {
+    "movekit": "./bin/movekit.js"
+  },
   "exports": {
     ".": {
       "types": "./index.d.ts",
       "default": "./index.js"
-    }
+    },
+    "./importer": {
+      "types": "./importer.d.ts",
+      "default": "./src/importer.js"
+    },
+    "./package.json": "./package.json"
   },
   "files": [
     "index.js",
     "index.d.ts",
+    "importer.d.ts",
+    "bin/movekit.js",
+    "src/",
     "README.md",
     "LICENSE"
   ],
+  "scripts": {
+    "test": "node --test test/client.test.mjs test/cli.test.mjs test/importer.test.mjs",
+    "test:live": "node --test test/live.test.mjs"
+  },
   "keywords": [
     "movekit",
-    "exercise",
+    "exercise-api",
+    "exercise-database",
+    "exercise-dataset",
     "exercise-animations",
-    "workout",
-    "fitness",
+    "exercise-videos",
+    "fitness-api",
     "fitness-app",
-    "3d",
-    "exercise-videos"
+    "workout",
+    "workout-api",
+    "3d-animation",
+    "mcp",
+    "claude-code",
+    "react-native",
+    "expo",
+    "flutter",
+    "swiftui",
+    "typescript",
+    "sdk",
+    "cli"
   ],
-  "homepage": "https://movekit.com",
+  "homepage": "https://movekit.com/docs",
   "bugs": {
     "url": "https://github.com/movekit-dev/movekit/issues",
     "email": "hello@movekit.com"
