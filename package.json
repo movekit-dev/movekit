@@ -9,7 +9,7 @@
   "main": "./index.js",
   "types": "./index.d.ts",
   "bin": {
-    "movekit": "./bin/movekit.js"
+    "movekit": "bin/movekit.js"
   },
   "exports": {
     ".": {
