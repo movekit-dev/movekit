@@ -31,7 +31,23 @@ npx movekit check "Bench Press" "Pull Ups" "Romanian Deadlift" "Goblet Squat"
 npx movekit import
 ```
 
-When you own a MoveKit pack or single exercises, set `MOVEKIT_API_KEY` in `.env.local` (or your environment) and run `npx movekit import` again. The same command pulls everything you own into the same folder.
+Sample output:
+
+```text
+$ npx movekit search "bench press" --equipment dumbbell --limit 3
+3 of 8 exercises matching "bench press" (equipment: dumbbell)
+
+  dumbbell-bench-press            Dumbbell Bench Press            Chest        Dumbbell, Bench   beginner
+  incline-dumbbell-bench-press    Incline Dumbbell Bench Press    Chest        Dumbbell, Bench   beginner
+  decline-dumbbell-bench-press    Decline Dumbbell Bench Press    Chest        Dumbbell, Bench   intermediate
+
+$ npx movekit import
+MoveKit import complete (sample): 12 exercises, 24 files downloaded (43.8 MB), 0 skipped
+  catalog: ./movekit/catalog.json
+  assets:  ./movekit/assets
+```
+
+When you own a MoveKit pack or single exercises, set `MOVEKIT_API_KEY` in `.env.local` (or your environment) and run `npx movekit import` again. The same command pulls everything you own into the same folder. For web apps with a `public/` folder, pass `--assets-dir public/movekit` (or `MOVEKIT_ASSETS_DIR=public/movekit`) once; later runs remember that folder automatically.
 
 ## Install the SDK
 
