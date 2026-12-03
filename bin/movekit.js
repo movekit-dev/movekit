@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * MoveKit CLI (npx movekit ...)
- * Search the 588-exercise catalogue, inspect metadata, check exercise coverage,
+ * Search the full MoveKit exercise catalogue, inspect metadata, check exercise coverage,
  * and import licensed videos and posters into ./movekit/ (keyless 12-exercise sample
  * or all owned clips with MOVEKIT_API_KEY).
  */
@@ -34,8 +34,8 @@ Usage:
   movekit <command> [arguments] [options]
 
 Commands:
-  search <query>     Search all 588 MoveKit exercises (works keyless)
-  list               List licensed exercises (or all 588 with --all)
+  search <query>     Search all MoveKit exercises (works keyless)
+  list               List licensed exercises (or all with --all)
   info <slug|id>     Show exercise metadata, muscles, equipment, and assets
   check <names...>   Check coverage of exercise names against MoveKit
   taxonomies         List valid muscle, equipment, difficulty, and pattern filters
@@ -62,7 +62,7 @@ Common options:
 
 Authentication:
   No API key is required to start. Without a key, MoveKit answers as the 12-exercise
-  sample account and searches the full 588-exercise public catalogue.
+  sample account and searches the full public catalogue.
   To use all exercises you own, set MOVEKIT_API_KEY in your environment, .env.local, or .env.
   Create a key: ${links.apiKeys}
   Docs: ${links.docs}

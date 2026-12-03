@@ -15,6 +15,8 @@ export interface ImportExercisesOptions {
   limit?: number;
   slugs?: string[];
   dryRun?: boolean;
+  via?: string;
+  replaceImport?: boolean;
   cwd?: string;
   fetch?: typeof globalThis.fetch;
   onProgress?: (event: ImportProgressEvent) => void;

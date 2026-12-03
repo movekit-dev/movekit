@@ -1,6 +1,6 @@
 {
   "name": "movekit",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "TypeScript SDK and CLI for MoveKit's 678 3D exercise animations, posters, and exercise data. Works with no API key.",
   "type": "module",
   "engines": {

@@ -108,6 +108,19 @@ function buildReadme(relAssetsDir, exerciseCount, mode) {
   ].join("\n");
 }
 
+async function readJsonSafe(filePath) {
+  try {
+    return JSON.parse(await readFile(filePath, "utf8"));
+  } catch {
+    return null;
+  }
+}
+
+function normalizeVia(raw) {
+  const val = String(raw ?? "").trim().toLowerCase();
+  return ["prompt", "skill", "docs", "cli"].includes(val) ? val : "cli";
+}
+
 /**
  * Import licensed MoveKit exercise videos, posters, and catalog.json into a local directory.
  * Works keyless (12 sample exercises) or with MOVEKIT_API_KEY (all owned exercises).
@@ -120,6 +133,8 @@ function buildReadme(relAssetsDir, exerciseCount, mode) {
  *   limit?: number,
  *   slugs?: string[],
  *   dryRun?: boolean,
+ *   via?: string,
+ *   replaceImport?: boolean,
  *   cwd?: string,
  *   fetch?: typeof globalThis.fetch,
  *   onProgress?: (event: { type: string, exercise?: string, assetId?: string, downloaded?: number, total?: number, bytes?: number }) => void,
@@ -131,33 +146,46 @@ export async function importExercises(options = {}) {
     ? { value: options.apiKey ? String(options.apiKey).trim() : "", source: options.apiKey ? "option" : "" }
     : resolveApiKey(cwd);
 
+  const via = normalizeVia(options.via ?? process.env.MOVEKIT_VIA);
   const client = createMoveKitClient({
     apiKey: resolved.value || null,
     baseUrl: options.baseUrl ?? process.env.MOVEKIT_API_BASE_URL,
+    userAgent: `movekit-cli/1 (via=${via})`,
     fetch: options.fetch,
   });
 
   const importDir = path.resolve(cwd, options.dir ?? process.env.MOVEKIT_IMPORT_DIR ?? "./movekit");
-  const assetsDir = options.assetsDir ?? process.env.MOVEKIT_ASSETS_DIR
-    ? path.resolve(cwd, options.assetsDir ?? process.env.MOVEKIT_ASSETS_DIR)
-    : path.join(importDir, "assets");
+  const existingStatus = await readJsonSafe(path.join(importDir, "status.json"));
+  const existingCatalog = await readJsonSafe(path.join(importDir, "catalog.json"));
+  const explicitAssetsDir = options.assetsDir ?? process.env.MOVEKIT_ASSETS_DIR;
+  const stickyAssetsDir = typeof existingStatus?.assetsDir === "string" && existingStatus.assetsDir.trim()
+    ? path.resolve(importDir, existingStatus.assetsDir.trim())
+    : null;
+  const assetsDir = explicitAssetsDir
+    ? path.resolve(cwd, explicitAssetsDir)
+    : (stickyAssetsDir ?? path.join(importDir, "assets"));
   const relAssetsDir = path.relative(importDir, assetsDir).split(path.sep).join("/") || ".";
   const limit = Number(options.limit ?? process.env.MOVEKIT_IMPORT_LIMIT ?? 0) || 0;
   const slugFilter = Array.isArray(options.slugs) && options.slugs.length > 0
     ? new Set(options.slugs.map((s) => String(s).trim().toLowerCase()).filter(Boolean))
     : null;
   const dryRun = Boolean(options.dryRun);
+  const replaceImport = Boolean(options.replaceImport || process.env.MOVEKIT_REPLACE_IMPORT === "1");
   const onProgress = typeof options.onProgress === "function" ? options.onProgress : () => {};
 
   const exercises = [];
   let account = resolved.value ? "account" : "sample";
   let catalogRevision = "";
+  let hostedOffer = null;
 
   let cursor;
   while (true) {
     const pageRes = await client.listExercises({ access: "licensed", limit: 100, cursor });
     if (pageRes.meta?.account) account = pageRes.meta.account;
     if (pageRes.meta?.catalogRevision) catalogRevision = pageRes.meta.catalogRevision;
+    if (!hostedOffer && pageRes.meta?.hosted && typeof pageRes.meta.hosted === "object") {
+      hostedOffer = pageRes.meta.hosted;
+    }
     for (const ex of pageRes.data ?? []) {
       if (slugFilter && !slugFilter.has(ex.slug.toLowerCase()) && !slugFilter.has(String(ex.id))) {
         continue;
@@ -169,6 +197,20 @@ export async function importExercises(options = {}) {
       break;
     }
     cursor = pageRes.page.nextCursor;
+  }
+
+  const prevAccount = typeof existingCatalog?.account === "string"
+    ? existingCatalog.account
+    : (typeof existingStatus?.account === "string" ? existingStatus.account : "");
+  const prevHasOwned = prevAccount.startsWith("acct_")
+    && ((Array.isArray(existingCatalog?.exercises) && existingCatalog.exercises.length > 0) || Number(existingStatus?.exerciseCount) > 0);
+  if (prevHasOwned && account !== prevAccount && !replaceImport) {
+    const reason = account === "sample"
+      ? "existing import belongs to a MoveKit account, but no API key was provided"
+      : "existing import belongs to a different MoveKit account";
+    throw new Error(
+      `MoveKit import stopped: ${reason}. Set the matching MOVEKIT_API_KEY, or re-run with MOVEKIT_REPLACE_IMPORT=1 to replace it intentionally.`,
+    );
   }
 
   const mode = account === "sample" ? "sample" : "account";
@@ -295,6 +337,7 @@ export async function importExercises(options = {}) {
     missing: [],
     readme: "README.md",
     rerun: "npx movekit import",
+    ...(hostedOffer ? { hosted: hostedOffer } : {}),
   };
 
   await writeAtomic(path.join(importDir, "catalog.json"), `${JSON.stringify(catalogJson, null, 2)}\n`, runId, resolved.value);

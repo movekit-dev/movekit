@@ -1,6 +1,6 @@
 /**
  * Official MoveKit SDK (universal ES module, zero runtime dependencies, Node 20+).
- * Works keyless out of the box against the 12-exercise sample and 588-exercise public catalogue,
+ * Works keyless out of the box against the 12-exercise sample and the full public catalogue,
  * and scales to every exercise you own with MOVEKIT_API_KEY.
  */
 
@@ -24,7 +24,7 @@ export const MOVEKIT_MCP_URL = `${MOVEKIT_URL}/mcp`;
 /** MoveKit catalogue-only MCP server URL (no key or account). */
 export const MOVEKIT_MCP_CATALOG_URL = `${MOVEKIT_URL}/mcp/catalog`;
 
-const SDK_VERSION = "0.1.2";
+const SDK_VERSION = "0.1.3";
 const DEFAULT_TIMEOUT_MS = 30_000;
 const DEFAULT_MAX_RETRIES = 2;
 const MAX_RETRY_DELAY_MS = 30_000;
