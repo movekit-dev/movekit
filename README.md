@@ -1,6 +1,6 @@
 # movekit
 
-TypeScript SDK and CLI for [MoveKit](https://movekit.com), a library of <!-- movekit:count -->588<!-- /movekit:count --> looping 3D exercise animations with posters, muscles, equipment, and coaching cues. Zero dependencies, Node 20+, and works with no API key.
+TypeScript SDK and CLI for [MoveKit](https://movekit.com), a library of <!-- movekit:count -->678<!-- /movekit:count --> looping 3D exercise animations with posters, muscles, equipment, and coaching cues. Zero dependencies, Node 20+, and works with no API key.
 
 <p align="center">
   <a href="https://movekit.com/library">
@@ -9,7 +9,7 @@ TypeScript SDK and CLI for [MoveKit](https://movekit.com), a library of <!-- mov
 </p>
 
 <p align="center">
-  <em>Watermarked previews from the <!-- movekit:count -->588<!-- /movekit:count -->-exercise library (<!-- movekit:muscles -->16<!-- /movekit:muscles --> primary muscles, <!-- movekit:equipment -->29<!-- /movekit:equipment --> equipment types). Clean H.264 MP4 clips ship via the API.</em>
+  <em>Watermarked previews from the <!-- movekit:count -->678<!-- /movekit:count -->-exercise library (<!-- movekit:muscles -->16<!-- /movekit:muscles --> primary muscles, <!-- movekit:equipment -->29<!-- /movekit:equipment --> equipment types). Clean H.264 MP4 clips ship via the API.</em>
 </p>
 
 [Docs](https://movekit.com/docs) | [Browse all exercises](https://movekit.com/library) | [OpenAPI spec](https://api.movekit.com/v1/openapi.json) | [Agent skills & MCP](https://github.com/movekit-dev/agent-skills) | [Static JSON/CSV DB](https://github.com/movekit-dev/exercise-database)
@@ -18,7 +18,7 @@ TypeScript SDK and CLI for [MoveKit](https://movekit.com), a library of <!-- mov
 
 ## Try it in 10 seconds
 
-No API key or account is required to start. Without a key, MoveKit searches all <!-- movekit:count -->588<!-- /movekit:count --> exercises and downloads the 12 sample clips.
+No API key or account is required to start. Without a key, MoveKit searches all <!-- movekit:count -->678<!-- /movekit:count --> exercises and downloads the 12 sample clips.
 
 ```bash
 # Search the library
@@ -151,8 +151,8 @@ Every MoveKit pack or individual clip is a one-time purchase that includes API a
 
 | Command | What it does |
 | --- | --- |
-| `npx movekit search <query>` | Search all <!-- movekit:count -->588<!-- /movekit:count --> exercises (`--muscle`, `--equipment`, `--difficulty`, `--pattern`, `--licensed`, `--limit`, `--json`) |
-| `npx movekit list` | List sample/owned exercises, or all <!-- movekit:count -->588<!-- /movekit:count --> with `--all` |
+| `npx movekit search <query>` | Search all <!-- movekit:count -->678<!-- /movekit:count --> exercises (`--muscle`, `--equipment`, `--difficulty`, `--pattern`, `--licensed`, `--limit`, `--json`) |
+| `npx movekit list` | List sample/owned exercises, or all <!-- movekit:count -->678<!-- /movekit:count --> with `--all` |
 | `npx movekit info <slug\|id>` | Show metadata, form cues, common mistakes, and asset hashes |
 | `npx movekit check <names...>` | Check coverage of exercise names (or `--file list.txt`) against MoveKit |
 | `npx movekit taxonomies` | Print all <!-- movekit:muscles -->16<!-- /movekit:muscles --> muscles, <!-- movekit:equipment -->29<!-- /movekit:equipment --> equipment types, <!-- movekit:difficulties -->3<!-- /movekit:difficulties --> difficulties, and <!-- movekit:patterns -->14<!-- /movekit:patterns --> patterns |
@@ -178,7 +178,7 @@ Core exports in `"movekit"` use standard Web `fetch` and `crypto.subtle` (safe i
 | `getDownloadUrls(input)` | `POST /v1/deliveries` | Auto-batched helper accepting `Exercise`, `Exercise[]`, or `assetIds[]` |
 | `downloadDelivery(delivery)` | `GET /media/{grantId}` | Download bytes without `Authorization`, verifying size and SHA-256 |
 | `listEmbeds(params?)` | `GET /v1/embeds` | Hosted streaming URLs for MoveKit Hosted subscribers |
-| `fetchCatalog()` | `GET /catalog.json` | Fetch all <!-- movekit:count -->588<!-- /movekit:count --> public CC BY 4.0 exercise records |
+| `fetchCatalog()` | `GET /catalog.json` | Fetch all <!-- movekit:count -->678<!-- /movekit:count --> public CC BY 4.0 exercise records |
 | `checkCoverage(names)` | `/catalog.json` + `/v1/entitlements` | Match exercise names (slug, name, alias, normalized, fuzzy) |
 | `getOpenApiSpec()` | `GET /v1/openapi.json` | Fetch the live OpenAPI 3.1.2 contract |
 | `importExercises(options?)` | `movekit/importer` | Build-time Node importer writing `movekit/assets/` and `catalog.json` |
