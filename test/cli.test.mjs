@@ -77,7 +77,31 @@ describe("CLI end-to-end against mock API server", () => {
       if (url.pathname === "/v1/entitlements") {
         res.end(JSON.stringify({
           data: { tenantId: "sample", grants: [], licensedExerciseIds: ["75"], upgrade: { packsUrl: "https://movekit.com/packs" } },
-          meta: { requestId: "req_3", catalogRevision: "rev_1", sample: { exercises: 12, catalogueTotal: 588, packsUrl: "https://movekit.com/packs" } },
+          meta: { requestId: "req_3", catalogRevision: "rev_1", sample: { exercises: 12, catalogueTotal: 697, packsUrl: "https://movekit.com/packs" } },
+        }));
+        return;
+      }
+      if (url.pathname === "/v1/embeds") {
+        res.end(JSON.stringify({
+          data: [
+            {
+              id: "75",
+              exerciseId: "75",
+              slug: "cable-row-bar-standing-row",
+              name: "Cable Row Bar Standing Row",
+              version: "v1",
+              primaryMuscles: ["Back"],
+              secondaryMuscles: ["Biceps"],
+              equipment: ["Cable Machine"],
+              difficulty: "beginner",
+              movementPattern: ["Pull"],
+              durationSeconds: 5.8,
+              video: { url: "https://media.movekit.com/e/tok/video.mp4", mediaType: "video/mp4" },
+              poster: { url: "https://media.movekit.com/e/tok/poster.webp", mediaType: "image/webp" },
+            },
+          ],
+          page: { limit: 100, nextCursor: null, hasMore: false, total: 1 },
+          meta: { requestId: "req_5", catalogRevision: "rev_1", account: "acct_hosted" },
         }));
         return;
       }
@@ -117,6 +141,14 @@ describe("CLI end-to-end against mock API server", () => {
       assert.equal(dryJson.dryRun, true);
       assert.equal(dryJson.wouldDownloadCount, 1);
       assert.equal(dryJson.bytesToDownload, videoBytes.length);
+
+      const hostedEnv = { ...env, MOVEKIT_API_KEY: "mk_live_hosted_cli" };
+      const hostedDir = path.join(tempDir, "mk-hosted");
+      const hosted = await execFileAsync(process.execPath, [CLI_PATH, "sync-hosted", "--dir", hostedDir, "--csv", "--json"], { env: hostedEnv });
+      const hostedJson = JSON.parse(hosted.stdout);
+      assert.equal(hostedJson.mode, "hosted");
+      assert.equal(hostedJson.exerciseCount, 1);
+      assert.equal(hostedJson.csvPath, path.join(hostedDir, "hosted.csv"));
     } finally {
       server.close();
       await rm(tempDir, { recursive: true, force: true });
