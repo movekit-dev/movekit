@@ -1,9 +1,9 @@
 # movekit
 
-TypeScript SDK and CLI for [MoveKit](https://movekit.com), a library of <!-- movekit:count -->697<!-- /movekit:count --> looping 3D exercise animations with posters, muscles, equipment, and coaching cues. Zero dependencies, Node 20+, and works with no API key.
+TypeScript SDK and CLI for [MoveKit](https://movekit.com/?utm_source=github&utm_medium=readme&utm_campaign=movekit-sdk), a library of <!-- movekit:count -->697<!-- /movekit:count --> looping 3D exercise animations with posters, muscles, equipment, and coaching cues. Zero dependencies, Node 20+, and works with no API key.
 
 <p align="center">
-  <a href="https://movekit.com/library">
+  <a href="https://movekit.com/library?utm_source=github&utm_medium=readme&utm_campaign=movekit-sdk">
     <img src="https://raw.githubusercontent.com/movekit-dev/movekit/main/assets/movekit-preview.gif" alt="MoveKit 3D exercise animations: Barbell Bench Press, Dumbbell Goblet Squat, Cable Row, and Kettlebell Swing" width="786" />
   </a>
 </p>
@@ -12,7 +12,7 @@ TypeScript SDK and CLI for [MoveKit](https://movekit.com), a library of <!-- mov
   <em>Watermarked previews from the <!-- movekit:count -->697<!-- /movekit:count -->-exercise library (<!-- movekit:muscles -->16<!-- /movekit:muscles --> primary muscles, <!-- movekit:equipment -->29<!-- /movekit:equipment --> equipment types). Clean H.264 MP4 clips ship via the API.</em>
 </p>
 
-[Docs](https://movekit.com/docs) | [Browse all exercises](https://movekit.com/library) | [OpenAPI spec](https://api.movekit.com/v1/openapi.json) | [Agent skills & MCP](https://github.com/movekit-dev/agent-skills) | [Static JSON/CSV DB](https://github.com/movekit-dev/exercise-database)
+[Docs](https://movekit.com/docs?utm_source=github&utm_medium=readme&utm_campaign=movekit-sdk) | [Browse all exercises](https://movekit.com/library?utm_source=github&utm_medium=readme&utm_campaign=movekit-sdk) | [OpenAPI spec](https://api.movekit.com/v1/openapi.json) | [Agent skills & MCP](https://github.com/movekit-dev/agent-skills) | [Static JSON/CSV DB](https://github.com/movekit-dev/exercise-database)
 
 ---
 
@@ -131,7 +131,7 @@ let looper = AVPlayerLooper(player: player, templateItem: item)
 player.play()
 ```
 
-Full guides (including Jetpack Compose and reduced-motion handling) live in [movekit-dev/agent-skills](https://github.com/movekit-dev/agent-skills) and [movekit.com/docs/guides/show-clips](https://movekit.com/docs/guides/show-clips).
+Full guides (including Jetpack Compose and reduced-motion handling) live in [movekit-dev/agent-skills](https://github.com/movekit-dev/agent-skills) and [movekit.com/docs/guides/show-clips](https://movekit.com/docs/guides/show-clips?utm_source=github&utm_medium=readme&utm_campaign=movekit-sdk).
 
 </details>
 
