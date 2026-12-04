@@ -4,12 +4,12 @@ TypeScript SDK and CLI for [MoveKit](https://movekit.com/?utm_source=github&utm_
 
 <p align="center">
   <a href="https://movekit.com/library?utm_source=github&utm_medium=readme&utm_campaign=movekit-sdk">
-    <img src="https://raw.githubusercontent.com/movekit-dev/movekit/main/assets/movekit-preview.gif" alt="MoveKit 3D exercise animations: Barbell Bench Press, Dumbbell Goblet Squat, Cable Row, and Kettlebell Swing" width="786" />
+    <img src="https://raw.githubusercontent.com/movekit-dev/movekit/main/assets/movekit-preview.gif?v=2" alt="MoveKit 3D exercise animations: Barbell Bench Press, Dumbbell Goblet Squat, Cable Row, and Kettlebell Swing" width="100%" />
   </a>
 </p>
 
 <p align="center">
-  <em>Watermarked previews from the <!-- movekit:count -->697<!-- /movekit:count -->-exercise library (<!-- movekit:muscles -->16<!-- /movekit:muscles --> primary muscles, <!-- movekit:equipment -->29<!-- /movekit:equipment --> equipment types). Clean H.264 MP4 clips ship via the API.</em>
+  <em>Previews from the <!-- movekit:count -->697<!-- /movekit:count -->-exercise library (<!-- movekit:muscles -->16<!-- /movekit:muscles --> primary muscles, <!-- movekit:equipment -->29<!-- /movekit:equipment --> equipment types). Clean H.264 MP4 clips ship via the API.</em>
 </p>
 
 [Docs](https://movekit.com/docs?utm_source=github&utm_medium=readme&utm_campaign=movekit-sdk) | [Browse all exercises](https://movekit.com/library?utm_source=github&utm_medium=readme&utm_campaign=movekit-sdk) | [OpenAPI spec](https://api.movekit.com/v1/openapi.json) | [Agent skills & MCP](https://github.com/movekit-dev/agent-skills) | [Static JSON/CSV DB](https://github.com/movekit-dev/exercise-database)

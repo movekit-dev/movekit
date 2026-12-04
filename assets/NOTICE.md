@@ -1,7 +1,7 @@
 # Preview Assets Notice
 
 The promotional preview visuals in this `assets/` directory (`movekit-preview.gif`)
-are watermarked clips derived from MoveKit 3D exercise animations.
+are MoveKit-badged preview GIFs derived from MoveKit 3D exercise animations.
 
 They are copyright MoveKit and are NOT covered by the MIT License in the repository
 root. They exist solely to preview MoveKit in documentation on GitHub and npm.
