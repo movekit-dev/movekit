@@ -7,6 +7,9 @@ export declare const MOVEKIT_API_BASE_URL: "https://api.movekit.com/v1";
 /** Public CC BY 4.0 catalogue JSON URL (no API key required). */
 export declare const MOVEKIT_CATALOG_URL: "https://movekit.com/catalog.json";
 
+/** Public watermarked evaluation previews host (dev/staging only). */
+export declare const MOVEKIT_PREVIEWS_URL: "https://previews.movekit.com";
+
 /** MoveKit OpenAPI 3.1.2 specification URL. */
 export declare const MOVEKIT_OPENAPI_URL: "https://api.movekit.com/v1/openapi.json";
 
@@ -34,6 +37,7 @@ export declare const links: Readonly<{
   api: string;
   openapi: string;
   catalog: string;
+  previews: string;
   mcp: string;
   mcpCatalog: string;
   apiKeys: string;
@@ -335,12 +339,27 @@ export interface EmbedMedia {
 }
 
 export interface EmbedExercise {
+  /** Stable numeric-string ID (identical to exerciseId, matching exercise-database and API v1). */
+  id?: string;
   exerciseId: string;
   slug: string;
   name: string;
   version: string;
   video: EmbedMedia;
   poster: EmbedMedia;
+  /** Included when calling listEmbeds({ include: "metadata" }). */
+  aliases?: string[];
+  primaryMuscles?: PrimaryMuscle[];
+  secondaryMuscles?: string[];
+  equipment?: Equipment[];
+  implementsNeeded?: 1 | 2 | null;
+  movementPattern?: MovementPattern[];
+  difficulty?: Difficulty;
+  durationSeconds?: number;
+  description?: string;
+  instructions?: string[];
+  commonMistakes?: string[];
+  updatedAt?: string;
 }
 
 export interface EmbedListResponse {
@@ -421,6 +440,43 @@ export interface ListExercisesParams {
 export interface ListEmbedsParams {
   limit?: number;
   cursor?: string;
+  updatedSince?: string;
+  ids?: string | string[];
+  include?: "metadata";
+}
+
+export type ExerciseMediaMode = "preview" | "local" | "hosted";
+
+export interface ResolvedExerciseMedia {
+  id: string | null;
+  slug: string;
+  videoUrl: string;
+  posterUrl: string;
+  isPreview: boolean;
+  source: ExerciseMediaMode;
+}
+
+export type ExerciseLookupInput =
+  | string
+  | number
+  | { slug?: string; id?: string | number; exerciseId?: string | number };
+
+export interface ExerciseMediaResolverOptions {
+  mode: ExerciseMediaMode;
+  catalog?: unknown;
+  localBaseUrl?: string;
+  flattenLocalPaths?: boolean;
+  previewsOrigin?: string;
+  fallbackToPreview?: boolean;
+  isProduction?: boolean;
+}
+
+export interface ExerciseMediaResolver {
+  readonly mode: ExerciseMediaMode;
+  readonly count: number;
+  resolve(exerciseOrKey: ExerciseLookupInput): ResolvedExerciseMedia;
+  has(exerciseOrKey: ExerciseLookupInput): boolean;
+  missing(exercisesOrKeys: ExerciseLookupInput[]): string[];
 }
 
 export interface RequestOptions {
@@ -531,3 +587,4 @@ export declare function listEmbeds(params?: ListEmbedsParams, options?: MoveKitC
 export declare function fetchCatalog(options?: MoveKitClientOptions & FetchCatalogOptions): Promise<CatalogResponse>;
 export declare function checkCoverage(names: string[], options?: MoveKitClientOptions & CheckCoverageOptions): Promise<CoverageResult>;
 export declare function getOpenApiSpec(options?: MoveKitClientOptions & RequestOptions): Promise<Record<string, unknown>>;
+export declare function createExerciseMediaResolver(options: ExerciseMediaResolverOptions): ExerciseMediaResolver;

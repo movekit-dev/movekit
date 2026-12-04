@@ -5,6 +5,7 @@
  */
 
 import { matchExerciseCoverage } from "./src/coverage.js";
+export { createExerciseMediaResolver } from "./src/resolver.js";
 
 /** MoveKit's website. */
 export const MOVEKIT_URL = "https://movekit.com";
@@ -15,6 +16,9 @@ export const MOVEKIT_API_BASE_URL = "https://api.movekit.com/v1";
 /** Public CC BY 4.0 catalogue JSON (no API key required). */
 export const MOVEKIT_CATALOG_URL = `${MOVEKIT_URL}/catalog.json`;
 
+/** Public watermarked evaluation previews host (dev/staging only). */
+export const MOVEKIT_PREVIEWS_URL = "https://previews.movekit.com";
+
 /** MoveKit OpenAPI 3.1.2 contract URL. */
 export const MOVEKIT_OPENAPI_URL = `${MOVEKIT_API_BASE_URL}/openapi.json`;
 
@@ -24,7 +28,7 @@ export const MOVEKIT_MCP_URL = `${MOVEKIT_URL}/mcp`;
 /** MoveKit catalogue-only MCP server URL (no key or account). */
 export const MOVEKIT_MCP_CATALOG_URL = `${MOVEKIT_URL}/mcp/catalog`;
 
-const SDK_VERSION = "0.1.4";
+const SDK_VERSION = "0.2.0";
 const DEFAULT_TIMEOUT_MS = 30_000;
 const DEFAULT_MAX_RETRIES = 2;
 const MAX_RETRY_DELAY_MS = 30_000;
@@ -60,6 +64,7 @@ export const links = Object.freeze({
   api: MOVEKIT_API_BASE_URL,
   openapi: MOVEKIT_OPENAPI_URL,
   catalog: MOVEKIT_CATALOG_URL,
+  previews: MOVEKIT_PREVIEWS_URL,
   mcp: MOVEKIT_MCP_URL,
   mcpCatalog: MOVEKIT_MCP_CATALOG_URL,
   apiKeys: `${MOVEKIT_URL}/account/purchases?from=api#api-keys`,
@@ -330,7 +335,7 @@ export class MoveKitClient {
 
   /**
    * List and search published exercises (GET /v1/exercises).
-   * Works keyless: returns the 12 sample exercises by default, or all 588 exercises with access: "all".
+   * Works keyless: returns the 12 sample exercises by default, or all catalogue exercises with access: "all".
    * @param {{
    *   q?: string,
    *   muscle?: string,
@@ -543,20 +548,28 @@ export class MoveKitClient {
   /**
    * List Hosted streaming clip URLs for a MoveKit Hosted subscriber (GET /v1/embeds).
    * Requires MOVEKIT_API_KEY and an active MoveKit Hosted add-on.
-   * @param {{ limit?: number, cursor?: string }} [params]
+   * Pass `include: "metadata"` to include muscles, equipment, instructions, and descriptions in one pass.
+   * @param {{ limit?: number, cursor?: string, updatedSince?: string, ids?: string | string[], include?: "metadata" }} [params]
    * @param {{ signal?: AbortSignal }} [reqOptions]
    */
   async listEmbeds(params = {}, reqOptions = {}) {
     const query = new URLSearchParams();
     if (params.limit !== undefined && params.limit !== null) query.set("limit", String(params.limit));
     if (params.cursor) query.set("cursor", String(params.cursor));
+    if (params.updatedSince) query.set("updatedSince", String(params.updatedSince));
+    if (Array.isArray(params.ids) && params.ids.length > 0) {
+      query.set("ids", params.ids.join(","));
+    } else if (typeof params.ids === "string" && params.ids.trim()) {
+      query.set("ids", params.ids.trim());
+    }
+    if (params.include) query.set("include", String(params.include));
     const qs = query.toString();
     return this._requestJson(`${this.baseUrl}/embeds${qs ? `?${qs}` : ""}`, { signal: reqOptions.signal });
   }
 
   /**
    * Async generator walking every page of GET /v1/embeds.
-   * @param {{ limit?: number, cursor?: string }} [params]
+   * @param {{ limit?: number, cursor?: string, updatedSince?: string, ids?: string | string[], include?: "metadata" }} [params]
    * @param {{ signal?: AbortSignal }} [reqOptions]
    */
   async *iterateEmbeds(params = {}, reqOptions = {}) {
@@ -618,7 +631,7 @@ export class MoveKitClient {
 
 /**
  * Create a MoveKit API client. Omit apiKey to run keyless against the 12-exercise sample
- * and full 588-exercise public catalogue.
+ * and full public catalogue.
  * @param {ConstructorParameters<typeof MoveKitClient>[0]} [options]
  * @returns {MoveKitClient}
  */

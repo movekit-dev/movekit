@@ -14,6 +14,7 @@ export interface ImportExercisesOptions {
   assetsDir?: string;
   limit?: number;
   slugs?: string[];
+  includeSample?: boolean;
   dryRun?: boolean;
   via?: string;
   replaceImport?: boolean;
@@ -38,5 +39,29 @@ export interface ImportExercisesResult {
   bytesDownloaded: number;
 }
 
+export interface SyncHostedOptions {
+  apiKey?: string | null;
+  baseUrl?: string;
+  dir?: string;
+  csv?: boolean | string;
+  limit?: number;
+  slugs?: string[];
+  dryRun?: boolean;
+  via?: string;
+  cwd?: string;
+  fetch?: typeof globalThis.fetch;
+}
+
+export interface SyncHostedResult {
+  dryRun: boolean;
+  mode: "hosted";
+  account: string;
+  catalogRevision: string;
+  dir: string;
+  exerciseCount: number;
+  csvPath: string | null;
+}
+
 export declare function resolveApiKey(cwd?: string): { value: string; source: string };
 export declare function importExercises(options?: ImportExercisesOptions): Promise<ImportExercisesResult>;
+export declare function syncHostedExercises(options?: SyncHostedOptions): Promise<SyncHostedResult>;

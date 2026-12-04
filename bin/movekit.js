@@ -10,7 +10,7 @@ import { readFileSync, realpathSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createMoveKitClient, links, MoveKitError } from "../index.js";
-import { importExercises, resolveApiKey } from "../src/importer.js";
+import { importExercises, resolveApiKey, syncHostedExercises } from "../src/importer.js";
 
 const VERSION = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).version;
 
@@ -40,6 +40,7 @@ Commands:
   check <names...>   Check coverage of exercise names against MoveKit
   taxonomies         List valid muscle, equipment, difficulty, and pattern filters
   import             Download sample (12) or owned videos, posters, and catalog.json
+  sync-hosted        Sync MoveKit Hosted streaming URLs into catalog.json (optional --csv)
   status             Show account mode (sample vs keyed), owned count, and limits
 
 Common options:
@@ -47,13 +48,14 @@ Common options:
   --equipment <name>   Filter by equipment (e.g. Dumbbell, Barbell, Bodyweight)
   --difficulty <lvl>   Filter by difficulty (beginner, intermediate, advanced)
   --pattern <name>     Filter by movement pattern (Push, Pull, Squat, Hinge, ...)
-  --limit <n>          Maximum items to show or import
+  --limit <n>          Maximum items to show, import, or sync
   --all                Include locked catalogue exercises (for list)
   --licensed           Restrict search results to licensed/sample exercises
-  --dir <path>         Import folder (default: ./movekit)
-  --assets-dir <path>  Media folder (default: <dir>/assets)
-  --slugs <a,b>        Comma-separated slugs/ids to import
-  --dry-run            Preview files and size without downloading (for import)
+  --dir <path>         Output folder (default: ./movekit)
+  --assets-dir <path>  Media folder (default: <dir>/assets, for import)
+  --csv [path]         Also write a formula-safe CSV manifest (for sync-hosted)
+  --slugs <a,b>        Comma-separated slugs/ids to import or sync
+  --dry-run            Preview files and size without writing (for import, sync-hosted)
   --file <path>        Read exercise names from a text or JSON file (for check)
   --no-ownership       Skip account entitlement check (for check)
   --json               Output machine-readable JSON
@@ -99,6 +101,7 @@ export function parseCliArgs(argv) {
     "help",
     "version",
   ]);
+  const optionalValueFlags = new Set(["csv"]);
 
   let i = 0;
   while (i < argv.length) {
@@ -116,6 +119,22 @@ export function parseCliArgs(argv) {
     if (arg.startsWith("--")) {
       const eq = arg.indexOf("=");
       const key = eq >= 0 ? arg.slice(2, eq) : arg.slice(2);
+      if (optionalValueFlags.has(key)) {
+        if (eq >= 0) {
+          flags[key] = arg.slice(eq + 1);
+          i += 1;
+        } else {
+          const next = argv[i + 1];
+          if (next !== undefined && !next.startsWith("-")) {
+            flags[key] = next;
+            i += 2;
+          } else {
+            flags[key] = true;
+            i += 1;
+          }
+        }
+        continue;
+      }
       if (boolFlags.has(key)) {
         flags[key] = true;
         i += 1;
@@ -219,7 +238,8 @@ async function cmdList(flags, client) {
     process.stdout.write(`${renderExerciseRow(ex)}\n`);
   }
   if (!flags.all && res.meta?.account === "sample") {
-    process.stdout.write(`\nTip: pass --all to browse all ${res.meta.sample?.catalogueTotal ?? 588} exercises, or set MOVEKIT_API_KEY to list every exercise you own.\n`);
+    const catalogueLabel = res.meta.sample?.catalogueTotal ? `all ${res.meta.sample.catalogueTotal} exercises` : "the full catalogue";
+    process.stdout.write(`\nTip: pass --all to browse ${catalogueLabel}, or set MOVEKIT_API_KEY to list every exercise you own.\n`);
   }
 }
 
@@ -379,7 +399,9 @@ async function cmdStatus(flags, client, keySource) {
     process.stdout.write(`Rate limit: ${usage.data.rateLimit.limit} req / ${usage.data.rateLimit.windowSeconds}s\n`);
     process.stdout.write(`Download cap: ${usage.data.downloads.perFileVersion} downloads per file version/month\n`);
   } else {
-    process.stdout.write(`Catalog total: ${entitlements.meta?.sample?.catalogueTotal ?? 588} exercises (${links.packs})\n`);
+    const catalogueTotal = entitlements.meta?.sample?.catalogueTotal;
+    const totalLabel = catalogueTotal ? `${catalogueTotal} exercises` : "full catalogue";
+    process.stdout.write(`Catalog total: ${totalLabel} (${links.packs})\n`);
   }
 }
 
@@ -421,6 +443,37 @@ async function cmdImport(flags, cwd) {
   process.stdout.write(`  Manifest: ${path.join(result.dir, "catalog.json")}\n`);
 }
 
+async function cmdSyncHosted(flags, cwd) {
+  const slugs = flags.slugs ? String(flags.slugs).split(",").map((s) => s.trim()).filter(Boolean) : undefined;
+  const result = await syncHostedExercises({
+    cwd,
+    baseUrl: flags["base-url"],
+    dir: flags.dir,
+    csv: flags.csv,
+    limit: flags.limit ? Number(flags.limit) : undefined,
+    slugs,
+    dryRun: Boolean(flags["dry-run"]),
+  });
+
+  if (flags.json) {
+    process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
+    return;
+  }
+
+  if (result.dryRun) {
+    process.stdout.write(`Dry run (hosted, ${result.exerciseCount} exercises):\n`);
+    process.stdout.write(`  Target folder: ${result.dir}\n`);
+    if (result.csvPath) process.stdout.write(`  CSV output: ${result.csvPath}\n`);
+    return;
+  }
+
+  process.stdout.write(`Synced ${result.exerciseCount} MoveKit Hosted exercises into ${result.dir}\n`);
+  process.stdout.write(`  Manifest: ${path.join(result.dir, "catalog.json")}\n`);
+  if (result.csvPath) {
+    process.stdout.write(`  CSV: ${result.csvPath}\n`);
+  }
+}
+
 export async function runCli(argv = process.argv.slice(2), cwd = process.cwd()) {
   const { command, positionals, flags } = parseCliArgs(argv);
   if (flags.version) {
@@ -456,6 +509,9 @@ export async function runCli(argv = process.argv.slice(2), cwd = process.cwd()) 
         break;
       case "import":
         await cmdImport(flags, cwd);
+        break;
+      case "sync-hosted":
+        await cmdSyncHosted(flags, cwd);
         break;
       default:
         throw new Error(`Unknown command "${command}". Run "movekit --help" for usage.`);

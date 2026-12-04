@@ -1,5 +1,6 @@
 import {
   checkCoverage,
+  createExerciseMediaResolver,
   createMoveKitClient,
   exerciseUrl,
   fetchCatalog,
@@ -13,8 +14,14 @@ import {
   type Exercise,
   type ExerciseListItem,
   type ExerciseListResponse,
+  type ResolvedExerciseMedia,
 } from "../index.js";
-import { importExercises, type ImportExercisesResult } from "../importer.js";
+import {
+  importExercises,
+  syncHostedExercises,
+  type ImportExercisesResult,
+  type SyncHostedResult,
+} from "../importer.js";
 
 async function typeCheckDemo() {
   const url: string = exerciseUrl("barbell-bench-press");
@@ -53,6 +60,16 @@ async function typeCheckDemo() {
 
   const imp: ImportExercisesResult = await importExercises({ dryRun: true });
   void imp.wouldDownloadCount;
+
+  const synced: SyncHostedResult = await syncHostedExercises({ apiKey: "mk_live_x", dryRun: true, csv: true });
+  void synced.csvPath;
+
+  const embeds = await client.listEmbeds({ limit: 50, include: "metadata" });
+  void embeds.data[0]?.id;
+
+  const resolver = createExerciseMediaResolver({ mode: "preview", catalog: cat });
+  const media: ResolvedExerciseMedia = resolver.resolve("barbell-bench-press");
+  void media.videoUrl;
 
   try {
     await client.getUsage();
