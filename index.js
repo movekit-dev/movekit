@@ -28,7 +28,7 @@ export const MOVEKIT_MCP_URL = `${MOVEKIT_URL}/mcp`;
 /** MoveKit catalogue-only MCP server URL (no key or account). */
 export const MOVEKIT_MCP_CATALOG_URL = `${MOVEKIT_URL}/mcp/catalog`;
 
-const SDK_VERSION = "0.2.0";
+const SDK_VERSION = "0.2.1";
 const DEFAULT_TIMEOUT_MS = 30_000;
 const DEFAULT_MAX_RETRIES = 2;
 const MAX_RETRY_DELAY_MS = 30_000;
